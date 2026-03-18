@@ -7,9 +7,11 @@ use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Public auth routes
-    Route::post('/auth/register', [AuthController::class, 'register'])->name('v1.auth.register');
-    Route::post('/auth/login', [AuthController::class, 'login'])->name('v1.auth.login');
+    // Public auth routes (rate limited)
+    Route::middleware('throttle:auth')->group(function () {
+        Route::post('/auth/register', [AuthController::class, 'register'])->name('v1.auth.register');
+        Route::post('/auth/login', [AuthController::class, 'login'])->name('v1.auth.login');
+    });
 
     // Authenticated routes
     Route::middleware('auth:sanctum')->group(function () {

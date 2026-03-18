@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Resources\ApiResponse;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,7 +21,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
         ]);
+
+        $middleware->throttleApi('60,1');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (ValidationException $e) {
+            return ApiResponse::error('Validation failed', 422, $e->errors());
+        });
+
+        $exceptions->render(function (ModelNotFoundException $e) {
+            return ApiResponse::error('Resource not found', 404);
+        });
+
+        $exceptions->render(function (AuthenticationException $e) {
+            return ApiResponse::error('Unauthenticated', 401);
+        });
+
+        $exceptions->render(function (UnauthorizedException $e) {
+            return ApiResponse::error('Forbidden', 403);
+        });
     })->create();
