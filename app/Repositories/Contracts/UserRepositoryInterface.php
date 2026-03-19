@@ -9,6 +9,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface UserRepositoryInterface
 {
+    /**
+     * @return LengthAwarePaginator<int, User>
+     */
     public function findAll(int $perPage = 20): LengthAwarePaginator;
 
     public function findById(int $id): User;

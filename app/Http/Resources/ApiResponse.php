@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -27,6 +28,11 @@ class ApiResponse
         ], $status);
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  LengthAwarePaginator<int, TModel>  $paginator
+     */
     public static function paginated(LengthAwarePaginator $paginator, string $resourceClass): JsonResponse
     {
         return response()->json([

@@ -11,6 +11,7 @@ use App\Http\Resources\ApiResponse;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -49,15 +50,20 @@ class AuthController extends Controller
         ], 'Login successful');
     }
 
-    public function logout(): JsonResponse
+    public function logout(Request $request): JsonResponse
     {
-        auth()->user()->currentAccessToken()->delete();
+        /** @var User $user */
+        $user = $request->user();
+        $user->currentAccessToken()->delete();
 
         return ApiResponse::success(message: 'Logged out');
     }
 
-    public function me(): JsonResponse
+    public function me(Request $request): JsonResponse
     {
-        return ApiResponse::success(new UserResource(auth()->user()->load('roles')));
+        /** @var User $user */
+        $user = $request->user();
+
+        return ApiResponse::success(new UserResource($user->load('roles')));
     }
 }

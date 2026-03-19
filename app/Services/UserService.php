@@ -15,6 +15,9 @@ class UserService
         private readonly UserRepositoryInterface $userRepository,
     ) {}
 
+    /**
+     * @return LengthAwarePaginator<int, User>
+     */
     public function listUsers(int $perPage = 20): LengthAwarePaginator
     {
         return $this->userRepository->findAll($perPage);

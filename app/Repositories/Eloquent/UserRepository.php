@@ -10,6 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserRepository implements UserRepositoryInterface
 {
+    /**
+     * @return LengthAwarePaginator<int, User>
+     */
     public function findAll(int $perPage = 20): LengthAwarePaginator
     {
         return User::with('roles')->paginate($perPage);
@@ -35,7 +38,7 @@ class UserRepository implements UserRepositoryInterface
     {
         $user->update($data);
 
-        return $user->fresh();
+        return $user->refresh();
     }
 
     public function delete(User $user): bool

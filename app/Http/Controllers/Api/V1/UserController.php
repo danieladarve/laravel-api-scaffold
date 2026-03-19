@@ -11,19 +11,23 @@ use App\Http\Resources\ApiResponse;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Middleware\PermissionMiddleware;
 
-class UserController extends Controller
+class UserController extends Controller implements HasMiddleware
 {
+    /**
+     * @return array<int, Middleware>
+     */
     public static function middleware(): array
     {
         return [
-            PermissionMiddleware::using('users.list')->only('index'),
-            PermissionMiddleware::using('users.show')->only('show'),
-            PermissionMiddleware::using('users.create')->only('store'),
-            PermissionMiddleware::using('users.update')->only('update'),
-            PermissionMiddleware::using('users.delete')->only('destroy'),
+            new Middleware('permission:users.list', only: ['index']),
+            new Middleware('permission:users.show', only: ['show']),
+            new Middleware('permission:users.create', only: ['store']),
+            new Middleware('permission:users.update', only: ['update']),
+            new Middleware('permission:users.delete', only: ['destroy']),
         ];
     }
 
