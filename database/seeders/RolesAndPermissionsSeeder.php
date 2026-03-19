@@ -26,16 +26,16 @@ class RolesAndPermissionsSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'sanctum']);
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'sanctum']);
+        $admin = Role::firstOrCreate(['name' => 'admin']);
         $admin->syncPermissions($permissions);
 
-        $editor = Role::firstOrCreate(['name' => 'editor', 'guard_name' => 'sanctum']);
+        $editor = Role::firstOrCreate(['name' => 'editor']);
         $editor->syncPermissions(['users.list', 'users.show']);
 
-        $viewer = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'sanctum']);
+        $viewer = Role::firstOrCreate(['name' => 'viewer']);
         $viewer->syncPermissions(['users.list']);
     }
 }
