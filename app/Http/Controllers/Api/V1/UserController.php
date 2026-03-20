@@ -10,13 +10,17 @@ use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\ApiResponse;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller implements HasMiddleware
 {
+    public function __construct(
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * @return array<int, Middleware>
      */
@@ -33,7 +37,7 @@ class UserController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        $users = User::with('roles')->paginate(20);
+        $users = $this->userService->listUsers();
 
         return ApiResponse::paginated($users, UserResource::class);
     }
@@ -45,38 +49,21 @@ class UserController extends Controller implements HasMiddleware
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-        $validated['password'] = Hash::make($validated['password']);
+        $user = $this->userService->createUser($request->validated());
 
-        $user = User::create($validated);
-
-        if ($request->has('role')) {
-            $user->assignRole($request->validated('role'));
-        }
-
-        return ApiResponse::success(new UserResource($user->load('roles')), 'User created', 201);
+        return ApiResponse::success(new UserResource($user), 'User created', 201);
     }
 
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
-        $validated = $request->validated();
+        $updatedUser = $this->userService->updateUser($user, $request->validated());
 
-        if (isset($validated['password'])) {
-            $validated['password'] = Hash::make($validated['password']);
-        }
-
-        $user->update($validated);
-
-        if ($request->has('role')) {
-            $user->syncRoles([$request->validated('role')]);
-        }
-
-        return ApiResponse::success(new UserResource($user->load('roles')), 'User updated');
+        return ApiResponse::success(new UserResource($updatedUser), 'User updated');
     }
 
     public function destroy(User $user): JsonResponse
     {
-        $user->delete();
+        $this->userService->deleteUser($user);
 
         return ApiResponse::success(message: 'User deleted');
     }
