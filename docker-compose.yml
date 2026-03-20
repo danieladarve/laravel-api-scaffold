@@ -3,14 +3,19 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: development
     ports:
       - "8000:8000"
     volumes:
       - .:/var/www/html
     depends_on:
-      - pgsql
-      - redis
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
       - DB_CONNECTION=pgsql
       - DB_HOST=pgsql
       - DB_PORT=5432
@@ -32,6 +37,11 @@ services:
       POSTGRES_PASSWORD: secret
     volumes:
       - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -39,17 +49,34 @@ services:
       - "6379:6379"
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   horizon:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: development
     command: php artisan horizon
     volumes:
       - .:/var/www/html
     depends_on:
-      - app
-      - redis
+      app:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    environment:
+      - DB_CONNECTION=pgsql
+      - DB_HOST=pgsql
+      - DB_PORT=5432
+      - DB_DATABASE=laravel
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=secret
+      - REDIS_HOST=redis
+      - QUEUE_CONNECTION=redis
 
 volumes:
   pgsql-data:
